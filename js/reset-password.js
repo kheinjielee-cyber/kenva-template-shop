@@ -2,7 +2,6 @@
 // SUPABASE CONFIGURATION
 const SUPABASE_URL = "https://vvcpfmlhfebslazoczlz.supabase.co";
 const SUPABASE_PUBLISHABLE_KEY = "sb_publishable_KwNZ1Oag_b8577sAxYF3jg_IKvAL9SO";
-const SUPABASE_PUBLISHABLE_KEY = "sb_publishable_KwNZ1Oag_b8577sAxYF3jg_IKvAL9SO";
 // CONNECT TO SUPABASE
 const supabaseClient = window.supabase.createClient(
   SUPABASE_URL,
