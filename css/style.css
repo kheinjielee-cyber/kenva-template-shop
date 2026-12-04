@@ -544,4 +544,26 @@ color: #ffffff;
   border-radius: 8px;
   font-size: 16px;
   cursor: pointer;
-  }
+}
+/* PRODUCT CATALOG IMAGE */
+.product-preview {
+  width: 100%;
+  height: 220px;
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: #f5f1e9;
+  border-radius: 12px;
+}
+
+.product-preview img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.product-preview span {
+  font-size: 45px;
+    }
