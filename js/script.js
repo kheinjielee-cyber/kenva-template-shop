@@ -40,8 +40,16 @@ async function loadProducts() {
   templateGrid.innerHTML = products.map((/** @type {any} */ product) => `
     <div class="product-card">
       <div class="product-preview">
-        <span>📦</span>
-      </div>
+  ${
+    product.preview_image_url
+      ? `<img
+          src="${product.preview_image_url}"
+          alt="${product.name}"
+          loading="lazy"
+        >`
+      : `<span>📦</span>`
+  }
+</div>
 
       <div class="product-info">
         <p class="product-category">${product.category || "Template"}</p>
