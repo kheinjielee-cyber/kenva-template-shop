@@ -1,78 +1,164 @@
 
 /* KENVA TEMPLATE SHOP */
 
-// SAMPLE PRODUCTS
-const products = [
-  {
-    id: 1,
-    name: "Business Planner",
-    category: "Business",
-    price: 199,
-    icon: "📊"
-  },
-  {
-    id: 2,
-    name: "Social Media Kit",
-    category: "Social Media",
-    price: 149,
-    icon: "🎨"
-  },
-  {
-    id: 3,
-    name: "Wedding Invitation",
-    category: "Invitation",
-    price: 99,
-    icon: "💌"
-  },
-  {
-    id: 4,
-    name: "Digital Planner",
-    category: "Productivity",
-    price: 179,
-    icon: "📒"
-  },
-  {
-    id: 5,
-    name: "Resume Template",
-    category: "Career",
-    price: 129,
-    icon: "📄"
-  },
-  {
-    id: 6,
-    name: "Presentation Kit",
-    category: "Education",
-    price: 159,
-    icon: "📽️"
-  }
-];
+// SUPABASE CONFIGURATION
+const SUPABASE_URL = "https://vvcpfmlhfebslazoczlz.supabase.co";
+const SUPABASE_PUBLISHABLE_KEY = "sb_publishable_KwNZ1Oag_b8577sAxYF3jg_IKvAL9SO";
+// CONNECT TO SUPABASE
+const supabaseClient = window.supabase.createClient(
+  SUPABASE_URL,
+  SUPABASE_PUBLISHABLE_KEY
+);
 
-// DISPLAY PRODUCTS
+console.log("Supabase connected successfully!");
+console.log("Supabase client:", supabaseClient);
+
+// LOAD PRODUCTS FROM SUPABASE
 const templateGrid = document.getElementById("templateGrid");
 
-templateGrid.innerHTML = products.map(product => `
-  <div class="product-card">
-    <div class="product-preview">
-      <span>${product.icon}</span>
-    </div>
+async function loadProducts() {
+  console.log("LOAD PRODUCTS FUNCTION STARTED!");
+  templateGrid.innerHTML = "<p>Loading products...</p>";
 
-    <div class="product-info">
-      <p class="product-category">${product.category}</p>
+  const { data: products, error } = await supabaseClient
+    .from("products")
+    .select("*")
+    .eq("is_active", true)
+    .order("created_at", { ascending: true });
 
-      <h3>${product.name}</h3>
+  if (error) {
+    console.error("PRODUCT LOADING ERROR:", error.message);
+    templateGrid.innerHTML = "<p>Unable to load products. Please try again.</p>";
+    return;
+  }
 
-      <div class="product-bottom">
-        <strong>₱${product.price.toFixed(2)}</strong>
+  if (!products || products.length === 0) {
+    templateGrid.innerHTML = "<p>No products available yet.</p>";
+    return;
+  }
 
-        <button
-          class="add-cart-btn"
-          data-id="${product.id}">
-          Add to Cart
-        </button>
+  templateGrid.innerHTML = products.map((/** @type {any} */ product) => `
+    <div class="product-card">
+      <div class="product-preview">
+        <span>📦</span>
+      </div>
+
+      <div class="product-info">
+        <p class="product-category">${product.category || "Template"}</p>
+
+        <h3>${product.name}</h3>
+
+        <div class="product-bottom">
+          <strong>₱${Number(product.price).toFixed(2)}</strong>
+
+          <button
+            class="view-details-btn"
+            data-id="${product.id}">
+            View Details
+         </button>
+
+          <button
+            class="add-cart-btn"
+            data-id="${product.id}">
+            Add to Cart
+          </button>
+        </div>
       </div>
     </div>
-  </div>
-`).join("");
+  `).join("");
+}
+
+loadProducts();
+// PRODUCT DETAILS AND IMAGE GALLERY
+
+const productModal = document.getElementById("productModal");
+const productGallery = document.getElementById("productGallery");
+const detailProductName = document.getElementById("detailProductName");
+const detailProductDescription = document.getElementById("detailProductDescription");
+const detailProductPrice = document.getElementById("detailProductPrice");
+const closeProductModal = document.getElementById("closeProductModal");
+
+templateGrid.addEventListener("click", async function(event) {
+  const button = event.target.closest(".view-details-btn");
+
+  if (!button) return;
+
+  const productId = button.dataset.id;
+
+  productModal.hidden = false;
+  productGallery.textContent = "Loading images...";
+  detailProductName.textContent = "";
+  detailProductDescription.textContent = "";
+  detailProductPrice.textContent = "";
+
+  const { data: product, error: productError } = await supabaseClient
+    .from("products")
+    .select("*")
+    .eq("id", productId)
+    .single();
+
+  if (productError) {
+    productGallery.textContent = "Unable to load product details.";
+    console.error("PRODUCT DETAILS ERROR:", productError.message);
+    return;
+  }
+
+  const { data: images, error: imagesError } = await supabaseClient
+    .from("product_images")
+    .select("image_url, sort_order")
+    .eq("product_id", productId)
+    .order("sort_order", { ascending: true });
+
+  detailProductName.textContent = product.name;
+  detailProductDescription.textContent =
+    product.description || "Explore this beautiful template.";
+
+  detailProductPrice.textContent =
+    "₱" + Number(product.price).toFixed(2);
+
+  productGallery.innerHTML = "";
+
+  const imageUrls = [];
+
+  if (product.preview_image_url) {
+    imageUrls.push(product.preview_image_url);
+  }
+
+  if (!imagesError && images) {
+    images.forEach(function(/** @type {any} */ image) {
+      imageUrls.push(image.image_url);
+    });
+  }
+
+  if (imageUrls.length === 0) {
+    productGallery.textContent = "No preview images available.";
+  } else {
+    imageUrls.forEach(function(url, index) {
+      const imageElement = document.createElement("img");
+
+      imageElement.src = url;
+      imageElement.alt = product.name + " preview " + (index + 1);
+      imageElement.loading = "lazy";
+
+      productGallery.appendChild(imageElement);
+    });
+  }
+
+  if (imagesError) {
+    console.error("GALLERY LOADING ERROR:", imagesError.message);
+  }
+});
+
+// CLOSE PRODUCT DETAILS
+closeProductModal.addEventListener("click", function() {
+  productModal.hidden = true;
+});
+
+productModal.addEventListener("click", function(event) {
+  if (event.target === productModal) {
+    productModal.hidden = true;
+  }
+});
 
 // SHOPPING CART
 let cartCount = 0;
@@ -262,18 +348,7 @@ bibleBtn.addEventListener("click", function() {
 });
 
 console.log("KenVa Template Shop loaded successfully!");
-// SUPABASE CONFIGURATION
-// SUPABASE CONFIGURATION
-const SUPABASE_URL = "https://vvcpfmlhfebslazoczlz.supabase.co";
-const SUPABASE_PUBLISHABLE_KEY = "sb_publishable_KwNZ1Oag_b8577sAxYF3jg_IKvAL9SO";
-// CONNECT TO SUPABASE
-const supabaseClient = window.supabase.createClient(
-  SUPABASE_URL,
-  SUPABASE_PUBLISHABLE_KEY
-);
 
-console.log("Supabase connected successfully!");
-console.log("Supabase client:", supabaseClient);
 // TEST SUPABASE DATABASE
 async function testSupabaseConnection() {
   const { data, error } = await supabaseClient
