@@ -178,7 +178,11 @@ button {
 
 .footer {
   background: #172033;
-  
+  color: #ffffff;
+  text-align: center;
+  padding: 35px 20px;
+}
+
 /* PRODUCT CARDS */
 
 .product-card {
@@ -249,10 +253,6 @@ button {
 
 .add-cart-btn:hover {
   background: #b18a43;
-}
-color: #ffffff;
-  text-align: center;
-  padding: 35px 20px;
 }
 
 .footer > p {
@@ -824,4 +824,4 @@ color: #ffffff;
 .purchase-nav-btn:hover {
   background: #b18a43;
   color: #ffffff !important;
-    }
+  }
