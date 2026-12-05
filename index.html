@@ -26,6 +26,7 @@
   <button class="login-btn" id="loginBtn">Login</button>
   <button class="signup-btn" id="signupBtn">Sign Up</button>
   <button class="cart-btn" id="cartBtn">Cart (0)</button>
+<a href="my-purchases.html" class="login-btn">My Purchases</a>
     </div>
   </header>
 
@@ -175,6 +176,86 @@
   </div>
 </div>
 
+  
+<!-- SHOPPING CART MODAL -->
+<div class="cart-modal" id="cartModal" hidden>
+  <div class="cart-modal-box">
+
+    <button type="button" id="closeCartBtn" class="cart-close">
+      &times;
+    </button>
+
+    <h2>My Shopping Cart</h2>
+
+    <div id="cartItems">
+      <p>Your cart is empty.</p>
+    </div>
+
+    <div class="cart-total">
+      <span>Total:</span>
+      <strong id="cartTotal">₱0.00</strong>
+    </div>
+
+    <button type="button" id="checkoutBtn" disabled>
+      Proceed to Checkout
+    </button>
+
+  </div>
+</div>
+
+  
+<!-- CHECKOUT MODAL -->
+<div class="checkout-modal" id="checkoutModal" hidden>
+  <div class="checkout-modal-box">
+
+    <button type="button" id="closeCheckoutBtn" class="cart-close">
+      &times;
+    </button>
+
+    <h2>Checkout</h2>
+    <p>Complete your order information.</p>
+
+    <div id="checkoutSummary"></div>
+
+    <form id="checkoutForm">
+
+      <label for="checkoutName">Full Name</label>
+      <input
+        type="text"
+        id="checkoutName"
+        required
+        autocomplete="name"
+        placeholder="Enter your full name"
+      >
+
+      <label for="checkoutEmail">Email Address</label>
+      <input
+        type="email"
+        id="checkoutEmail"
+        required
+        autocomplete="email"
+        placeholder="Enter your email"
+      >
+
+      <label for="paymentMethod">Payment Method</label>
+      <select id="paymentMethod" required>
+        <option value="">Select payment method</option>
+        <option value="gcash">GCash</option>
+        <option value="paypal">PayPal</option>
+      </select>
+
+      <p id="checkoutMessage"></p>
+
+      <button type="submit" id="placeOrderBtn">
+        Continue
+      </button>
+
+    </form>
+
+  </div>
+</div>
+
+  
   <footer class="footer">
     <p>© 2026 KenVa Template Shop. All rights reserved.</p>
 
