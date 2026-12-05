@@ -168,25 +168,230 @@ productModal.addEventListener("click", function(event) {
   }
 });
 
+
 // SHOPPING CART
-let cartCount = 0;
+let cart = [];
+
 const cartBtn = document.getElementById("cartBtn");
 
-templateGrid.addEventListener("click", function(event) {
+function updateCartCount() {
+  const totalItems = cart.reduce(function(total, item) {
+    return total + item.quantity;
+  }, 0);
+
+  cartBtn.textContent = `Cart (${totalItems})`;
+}
+
+function addToCart(/** @type {any} */ product) {
+  const existingItem = cart.find(function(item) {
+    return item.id === product.id;
+  });
+
+  if (existingItem) {
+    existingItem.quantity++;
+  } else {
+    cart.push({
+      id: product.id,
+      name: product.name,
+      price: Number(product.price),
+      quantity: 1
+    });
+  }
+
+  updateCartCount();
+  alert(product.name + " added to cart!");
+}
+
+templateGrid.addEventListener("click", async function(event) {
   const button = event.target.closest(".add-cart-btn");
 
   if (!button) return;
 
-  cartCount++;
-  cartBtn.textContent = `Cart (${cartCount})`;
-  alert("Product added to cart!");
+  const productId = button.dataset.id;
+
+  button.disabled = true;
+
+  const { data: product, error } = await supabaseClient
+    .from("products")
+    .select("id, name, price")
+    .eq("id", productId)
+    .eq("is_active", true)
+    .single();
+
+  button.disabled = false;
+
+  if (error || !product) {
+    alert("Unable to add this product. Please try again.");
+    console.error("ADD TO CART ERROR:", error?.message);
+    return;
+  }
+
+  addToCart(product);
 });
 
-// CART BUTTON
+// CART WINDOW
+const cartModal = document.getElementById("cartModal");
+const cartItems = document.getElementById("cartItems");
+const cartTotal = document.getElementById("cartTotal");
+const closeCartBtn = document.getElementById("closeCartBtn");
+const checkoutBtn = document.getElementById("checkoutBtn");
+
+function renderCart() {
+  cartItems.innerHTML = "";
+  let total = 0;
+
+  if (cart.length === 0) {
+    cartItems.innerHTML = "<p>Your cart is empty.</p>";
+    cartTotal.textContent = "₱0.00";
+    checkoutBtn.disabled = true;
+    return;
+  }
+
+  cart.forEach(function(item) {
+    const subtotal = item.price * item.quantity;
+    total += subtotal;
+
+    const itemElement = document.createElement("div");
+    itemElement.className = "cart-item";
+
+    itemElement.innerHTML = `
+      <div class="cart-item-info">
+        <h3>${item.name}</h3>
+        <p>₱${item.price.toFixed(2)} each</p>
+        <strong>₱${subtotal.toFixed(2)}</strong>
+      </div>
+
+      <div class="cart-quantity">
+        <button type="button" class="decrease-quantity" data-id="${item.id}">−</button>
+        <span>${item.quantity}</span>
+        <button type="button" class="increase-quantity" data-id="${item.id}">+</button>
+      </div>
+
+      <button type="button" class="remove-cart-item" data-id="${item.id}">
+        Remove
+      </button>
+    `;
+
+    cartItems.appendChild(itemElement);
+  });
+
+  cartTotal.textContent = "₱" + total.toFixed(2);
+  checkoutBtn.disabled = false;
+}
+
 cartBtn.addEventListener("click", function() {
-  alert(`You have ${cartCount} item(s) in your cart.`);
+  renderCart();
+  cartModal.hidden = false;
 });
 
+closeCartBtn.addEventListener("click", function() {
+  cartModal.hidden = true;
+});
+
+cartModal.addEventListener("click", function(event) {
+  if (event.target === cartModal) {
+    cartModal.hidden = true;
+  }
+});
+
+cartItems.addEventListener("click", function(event) {
+  const button = event.target.closest("button");
+
+  if (!button) return;
+
+  const productId = button.dataset.id;
+  const item = cart.find(function(product) {
+    return product.id === productId;
+  });
+
+  if (!item) return;
+
+  if (button.classList.contains("increase-quantity")) {
+    item.quantity++;
+  }
+
+  if (button.classList.contains("decrease-quantity")) {
+    item.quantity--;
+
+    if (item.quantity <= 0) {
+      cart = cart.filter(function(product) {
+        return product.id !== productId;
+      });
+    }
+  }
+
+  if (button.classList.contains("remove-cart-item")) {
+    cart = cart.filter(function(product) {
+      return product.id !== productId;
+    });
+  }
+
+  updateCartCount();
+  renderCart();
+});
+ 
+// CHECKOUT WINDOW
+const checkoutModal = document.getElementById("checkoutModal");
+const closeCheckoutBtn = document.getElementById("closeCheckoutBtn");
+const checkoutSummary = document.getElementById("checkoutSummary");
+const checkoutForm = document.getElementById("checkoutForm");
+const checkoutMessage = document.getElementById("checkoutMessage");
+
+checkoutBtn.addEventListener("click", function() {
+  if (cart.length === 0) {
+    alert("Your cart is empty.");
+    return;
+  }
+
+  let summary = "";
+  let total = 0;
+
+  cart.forEach(function(item) {
+    const subtotal = item.price * item.quantity;
+    total += subtotal;
+
+    summary += `
+      <p>
+        <strong>${item.name}</strong><br>
+        ₱${item.price.toFixed(2)} × ${item.quantity}
+        = ₱${subtotal.toFixed(2)}
+      </p>
+    `;
+  });
+
+  summary += `
+    <hr>
+    <h3>Total: ₱${total.toFixed(2)}</h3>
+  `;
+
+  checkoutSummary.innerHTML = summary;
+  checkoutMessage.textContent = "";
+  cartModal.hidden = true;
+  checkoutModal.hidden = false;
+});
+
+closeCheckoutBtn.addEventListener("click", function() {
+  checkoutModal.hidden = true;
+});
+
+checkoutModal.addEventListener("click", function(event) {
+  if (event.target === checkoutModal) {
+    checkoutModal.hidden = true;
+  }
+});
+
+
+checkoutForm.addEventListener("submit", function(event) {
+  event.preventDefault();
+
+  checkoutMessage.textContent =
+    "Checkout form submitted. Payment processing is not yet available.";
+
+  console.log("Checkout form submitted.");
+});
+
+
+updateCartCount();
 
 // CUSTOMER AUTHENTICATION
 const loginBtn = document.getElementById("loginBtn");
