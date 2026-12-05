@@ -824,4 +824,14 @@ button {
 .purchase-nav-btn:hover {
   background: #b18a43;
   color: #ffffff !important;
-  }
+}
+.header-actions a.purchase-nav-btn {
+  display: inline-flex !important;
+  background: #17243a !important;
+  color: #ffffff !important;
+  text-decoration: none !important;
+  border: 1px solid #17243a !important;
+  padding: 10px 15px !important;
+  border-radius: 6px !important;
+  font-weight: 600 !important;
+    }
